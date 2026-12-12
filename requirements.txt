@@ -1,0 +1,13 @@
+# GigaAM ставится из репозитория, не с PyPI
+gigaam[torch] @ git+https://github.com/salute-developers/GigaAM.git
+
+# захват аудио
+sounddevice>=0.5
+soundfile
+
+# буфер обмена (все ОС)
+pyperclip
+
+# клавиатурные хуки — ставим оба, скрипт сам выберет рабочий
+keyboard        # основной бэкенд на Windows
+pynput          # основной бэкенд на Linux и macOS
