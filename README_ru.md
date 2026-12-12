@@ -15,19 +15,123 @@
 
 ## Установка
 
-# Windows
-pip install -r requirements.txt             
+### Требования
 
-# Linux
-sudo apt install ffmpeg libportaudio2 xclip  # (wl-clipboard вместо xclip на Wayland)
-pip install -r requirements.txt pynput
+- **ОС:** Windows 10/11, Linux (X11) или macOS
+- **Python:** 3.10 или новее
+- **ffmpeg** в `PATH` (нужен для распознавания)
+- **~2 ГБ ОЗУ** для моделей (больше — если включать уточнение)
+- **Опционально:** видеокарта NVIDIA с CUDA — для ускорения
 
-# macOS
-brew install ffmpeg portaudio
-pip install -r requirements.txt pynput
+### Шаг 1. Системные зависимости
 
-# GPU - CUDA (опционально):
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+#### Windows
+Ничего ставить не нужно, кроме самого **ffmpeg**. Скачайте готовый бинарник (например, [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/)) и добавьте папку `bin` в переменную окружения `PATH`.
+
+Проверьте в новом окне терминала:
+```powershell
+ffmpeg -version
+```
+
+#### Linux
+```bash
+sudo apt update
+sudo apt install ffmpeg libportaudio2 xclip git
+# для Wayland вместо xclip:
+# sudo apt install wl-clipboard
+```
+
+#### macOS
+```bash
+brew install ffmpeg portaudio git
+```
+После первого запуска система попросит разрешения:
+- **Микрофон** — разрешите;
+- **Универсальный доступ** (для вставки текста) — разрешите для терминала.
+
+### Шаг 2. Клонировать и поставить зависимости
+
+```bash
+git clone https://github.com/Franc-Macon/GigaAM4-dictation.git
+cd gigaam-dictation
+pip install -r requirements.txt
+```
+
+> **GPU-пользователям (опционально).** Стандартная установка ставит CPU-версию `torch`. Для ускорения на видеокарте поставьте её отдельно:
+> ```bash
+> pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+> ```
+
+### Шаг 3. Проверка установки
+
+```bash
+python dictation.py
+```
+
+При первом запуске скрипт скачает веса модели `v4_rnnt` (~2 ГБ) и VAD (~5 МБ). Когда услышите короткий звук — всё готово.
+
+### Горячие клавиши
+
+| Действие | Клавиша |
+|---|---|
+| Начать запись | **зажать** `Ctrl + Shift + Space` (или тапнуть, если `HOLD_MODE = False`) |
+| Вставить текст | отпустить клавишу |
+| Выйти | `Ctrl + Alt + Q` |
+
+Настройки (`HOTKEY`, `REFINE`, `PREVIEW`, `MIN_SEC` и др.) — в начале файла `dictation.py`.
+
+### Шаг 4 (опционально). Автозапуск
+
+#### Windows — через Планировщик задач
+
+```powershell
+$py     = "C:\путь\к\pythonw.exe"   # безоконная версия интерпретатора
+$script = "C:\путь\к\dictation.py"
+$user   = "$env:USERDOMAIN\$env:USERNAME"
+
+$action    = New-ScheduledTaskAction -Execute $py -Argument ('"{0}"' -f $script)
+$trigger   = New-ScheduledTaskTrigger -AtLogOn -User $user
+$settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+             -DontStopIfGoingOnBatteries -StartWhenAvailable `
+             -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3
+$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+
+Register-ScheduledTask -TaskName "GigaAM Dictation" -Action $action -Trigger $trigger `
+  -Settings $settings -Principal $principal
+```
+
+Выйти из фонового экземпляра — `Ctrl + Alt + Q`.
+
+#### Linux — через systemd
+
+Создайте `~/.config/systemd/user/gigaam-dictation.service`:
+```ini
+[Unit]
+Description=GigaAM dictation
+[Service]
+ExecStart=/usr/bin/python3 %h/gigaam-dictation/dictation.py
+WorkingDirectory=%h/gigaam-dictation
+Restart=on-failure
+[Install]
+WantedBy=graphical-session.target
+```
+Затем:
+```bash
+systemctl --user enable --now gigaam-dictation
+```
+
+#### macOS
+Добавьте `python3 dictation.py` в **Системные настройки → Основные → Элементы входа**.
+
+### Если что-то не так
+
+| Симптом | Решение |
+|---|---|
+| `ffmpeg: command not found` | ffmpeg не в `PATH` |
+| `PortAudio library not found` | `sudo apt install libportaudio2` / `brew install portaudio` |
+| Текст не вставляется | Нет разрешения на микрофон (mac) или не запущен `xclip` (Linux) |
+| Клавиатура не реагирует на Linux | `keyboard` требует root; используйте `pynput` |
+| Двойная вставка | Два экземпляра скрипта; скрипт сам блокирует повторный запуск |
 
 ## Благодарности
 Модель — GigaAM (MIT), salute-developers.
