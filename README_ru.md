@@ -11,9 +11,7 @@
 - фоновый режим без окна и автозапуск при входе в Windows
 
 ## Требования
-- Windows 10/11, Python 3.10+ (проверено на 3.14)
-- ffmpeg в PATH
-- ~2 ГБ ОЗУ (CPU достаточно, GPU опционально)
+- GigaAM https://github.com/salute-developers/GigaAM/blob/main/README_ru.md
 
 ## Установка
 
