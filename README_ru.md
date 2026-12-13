@@ -52,6 +52,17 @@ brew install ffmpeg portaudio git
 
 ```bash
 git clone https://github.com/Franc-Macon/Giga-Speech.git
+### Создать виртуальное окружение
+
+python3 -m venv .venv
+
+### Активировать виртуальное окружение
+
+source .venv/bin/activate   # Linux/macOS
+
+.\venv\Scripts\Activate.ps1    # Windows
+
+### Установить GigaAM +  зависимости
 cd Giga-Speech
 pip install -r requirements.txt
 ```
