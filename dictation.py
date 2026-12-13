@@ -183,7 +183,7 @@ def text_of(res):
 
 
 def main():
-    if sys.stdout is None:                       # pythonw.exe on Windows
+    if sys.stdout is None:
         sys.stdout = sys.stderr = LOG.with_suffix(".out.txt").open(
             "a", encoding="utf-8", buffering=1)
     else:
@@ -195,13 +195,15 @@ def main():
     tmp = Path(tempfile.gettempdir()) / "gigaam_dictation.wav"
     log = LOG.open("a", encoding="utf-8")
     keys = make_keys()
-
-    q = queue.Queue()
+    q = queue.Queue(maxsize=20)
 
     def cb(indata, frames, t, status):
-        if status:
+        if status and "input overflow" not in str(status):
             print(status, file=sys.stderr)
-        q.put(indata[:, 0].copy())
+        try:
+            q.put_nowait(indata[:, 0].copy())
+        except queue.Full:
+            pass
 
     block = int(SR * BLOCK_MS / 1000)
     dt = block / SR
@@ -209,6 +211,38 @@ def main():
     tail_blocks = max(1, int(TAIL_SEC / dt))
     utt, buf, stats = [], [], {"voiced": 0.0}
     state, tail, prev_down, want = "idle", 0, False, False
+    audio = {"obj": None, "dead": 0.0, "warned": False}
+
+    def open_audio():
+        """Переоткрыть поток на ТЕКУЩЕМ устройстве по умолчанию."""
+        if audio["obj"] is not None:
+            try:
+                audio["obj"].stop(); audio["obj"].close()
+            except Exception:
+                pass
+            audio["obj"] = None
+        try:
+            sd._terminate(); sd._initialize()   # обновить список устройств PortAudio
+        except Exception:
+            if not audio["warned"]:
+                print("Микрофон не найден — жду подключения…", file=sys.stderr)
+                audio["warned"] = True
+            return False
+        try:
+            s = sd.InputStream(device=DEVICE_INDEX, samplerate=SR, channels=1,
+                               dtype="float32", blocksize=block,
+                               callback=cb, latency="high")
+            s.start()
+            audio["obj"] = s
+            audio["dead"] = 0.0
+            idx = DEVICE_INDEX if DEVICE_INDEX is not None else sd.default.device[0]
+            print(f"Микрофон: {sd.query_devices(idx, 'input')['name']}")
+            audio["warned"] = False
+            beep()
+            return True
+        except Exception as e:
+            print(f"Микрофон недоступен: {e}", file=sys.stderr)
+            return False
 
     def feed(w):
         utt.append(w)
@@ -236,69 +270,86 @@ def main():
             print()
         if text and enough:
             paste(keys, text + " ")
-            log.write(text + "\n")
-            log.flush()
+            log.write(text + "\n"); log.flush()
             print(f"→ {text}")
         stream.reset_state()
         utt.clear(); buf.clear(); stats["voiced"] = 0.0
 
-    for _ in range(30):                          # waiting for the audio driver after logging into the system
-        try:
-            sd.check_input_settings(device=DEVICE_INDEX, samplerate=SR,
-                                    channels=1, dtype="float32")
-            break
-        except Exception:
-            time.sleep(2)
+    print(f"Platform: {sys.platform}, keys: {keys.name}, device: {device}")
+    print(f"{HOTKEY} — запись; {EXIT_HOTKEY} — выход.")
+    open_audio()
 
-    print(f"Platform: {sys.platform}, keys backend: {keys.name}, device: {device}")
-    print(f"{HOTKEY} — {'hold' if HOLD_MODE else 'push'} for recording; {EXIT_HOTKEY} — exit.")
-    print("The focus must be on the target application (minimize the console).\n")
-    beep()
-
+    running, idle = True, 0.0
     try:
-        with sd.InputStream(device=DEVICE_INDEX, samplerate=SR, channels=1,
-                            dtype="float32", blocksize=block, callback=cb):
-            while True:
-                wav = torch.from_numpy(q.get())
+        while running:
+            try:
+                wav = torch.from_numpy(q.get(timeout=0.5))
+            except queue.Empty:
                 if keys.is_pressed(EXIT_HOTKEY):
                     break
-                down = keys.is_pressed(HOTKEY)
-                if HOLD_MODE:
-                    want = down
-                else:
-                    if down and not prev_down:
-                        want = not want
-                    prev_down = down
+                idle += 0.5
+                if idle >= 10.0:            # поток молчит — переоткрываем
+                    open_audio()
+                    idle = 0.0
+                continue
+            idle = 0.0
 
-                if state == "idle":
-                    preroll.append(wav)
-                    if want:
-                        stream.reset_state()
-                        utt.clear(); buf.clear(); stats["voiced"] = 0.0
-                        if PREVIEW:
-                            print("● ", end="", flush=True)
-                        for w in preroll:
-                            feed(w)
+            if float(wav.abs().max()) > 0.0:
+                audio["dead"] = 0.0        # сигнал есть, устройство живое
+            else:
+                audio["dead"] += dt        # ровно нули — подозрительно
+
+            if keys.is_pressed(EXIT_HOTKEY):
+                break
+            down = keys.is_pressed(HOTKEY)
+            if HOLD_MODE:
+                want = down
+            else:
+                if down and not prev_down:
+                    want = not want
+                prev_down = down
+
+            if state == "idle":
+                preroll.append(wav)
+                if want:
+                    if audio["dead"] >= 1.0:   # слушали пустой вход → переоткрыть
+                        print("Нет сигнала — переключаюсь на активное устройство",
+                              file=sys.stderr)
+                        open_audio()
                         preroll.clear()
-                        state = "rec"
-                elif state == "rec":
-                    feed(wav)
-                    if not want:
-                        state, tail = "tail", tail_blocks
-                else:
-                    feed(wav)
-                    tail -= 1
-                    if tail <= 0:
-                        finalize()
-                        state, want = "idle", False
+                        time.sleep(0.2)
+                        while not q.empty():
+                            preroll.append(torch.from_numpy(q.get_nowait()))
+                    stream.reset_state()
+                    utt.clear(); buf.clear(); stats["voiced"] = 0.0
+                    if PREVIEW:
+                        print("● ", end="", flush=True)
+                    for w in preroll:
+                        feed(w)
+                    preroll.clear()
+                    state = "rec"
+            elif state == "rec":
+                feed(wav)
+                if not want:
+                    state, tail = "tail", tail_blocks
+            else:
+                feed(wav)
+                tail -= 1
+                if tail <= 0:
+                    finalize()
+                    state, want = "idle", False
     except KeyboardInterrupt:
         pass
-    except Exception as e:
-        print(f"Error audio/keyboard: {e}", file=sys.stderr)
     finally:
+        if audio["obj"] is not None:
+            try:
+                audio["obj"].stop(); audio["obj"].close()
+            except Exception:
+                pass
         log.close()
         print("Exit.")
 
 
 if __name__ == "__main__":
     main()
+
