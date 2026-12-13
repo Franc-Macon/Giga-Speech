@@ -10,9 +10,6 @@
 - preroll/tail, чтобы не обрезались первый и последний слоги
 - фоновый режим без окна и автозапуск при входе в Windows
 
-## Требования
-- GigaAM https://github.com/salute-developers/GigaAM/blob/main/README_ru.md
-
 ## Установка
 
 ### Требования
@@ -20,6 +17,7 @@
 - **ОС:** Windows 10/11, Linux (X11) или macOS
 - **Python:** 3.10 или новее
 - **ffmpeg** в `PATH` (нужен для распознавания)
+- **GigaAM https://github.com/salute-developers/GigaAM/blob/main/README_ru.md
 - **~2 ГБ ОЗУ** для моделей (больше — если включать уточнение)
 - **Опционально:** видеокарта NVIDIA с CUDA — для ускорения
 
