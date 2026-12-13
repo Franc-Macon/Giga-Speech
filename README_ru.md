@@ -51,7 +51,7 @@ brew install ffmpeg portaudio git
 ### Шаг 2. Клонировать и поставить зависимости
 
 ```bash
-git clone https://github.com/Franc-Macon/GigaAM-dictation.git
+git clone https://github.com/Franc-Macon/Giga-Speech.git
 cd gigaam-dictation
 pip install -r requirements.txt
 ```
@@ -107,20 +107,20 @@ Register-ScheduledTask -TaskName "GigaAM Dictation" -Action $action -Trigger $tr
 
 #### Linux — через systemd
 
-Создайте `~/.config/systemd/user/gigaam-dictation.service`:
+Создайте `~/.config/systemd/user/giga-speech.service`:
 ```ini
 [Unit]
 Description=GigaAM dictation
 [Service]
-ExecStart=/usr/bin/python3 %h/gigaam-dictation/dictation.py
-WorkingDirectory=%h/gigaam-dictation
+ExecStart=/usr/bin/python3 %h/giga-speech/dictation.py
+WorkingDirectory=%h/giga-speech
 Restart=on-failure
 [Install]
 WantedBy=graphical-session.target
 ```
 Затем:
 ```bash
-systemctl --user enable --now gigaam-dictation
+systemctl --user enable --now giga-speech
 ```
 
 #### macOS
