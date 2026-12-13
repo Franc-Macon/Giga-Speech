@@ -10,16 +10,16 @@ import torch
 import gigaam
 
 # ------------------------- Settings -------------------------
-HOTKEY          = "ctrl+shift+space"   # держать = запись, отпустить = вставка
-HOLD_MODE       = True                 # False: тап — старт, тап — стоп
+HOTKEY          = "ctrl+shift+space"   # hold = recording, release = incert
+HOLD_MODE       = True                 # False: tap — start, tap — stop
 EXIT_HOTKEY     = "ctrl+alt+q"
-SUPPRESS_HOTKEY = False                # True: не пускать сочетание в приложение (бэкенд keyboard)
+SUPPRESS_HOTKEY = False                # True: prevent the combination from reaching the application (keyboard backend)
 RESTORE_CLIP    = True
 KEYS_BACKEND    = "auto"               # "keyboard" | "pynput" | "auto"
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
-PASTE_HOTKEY = "cmd+v" if IS_MAC else "ctrl+v"   # в терминалах: "ctrl+shift+v"
+PASTE_HOTKEY = "cmd+v" if IS_MAC else "ctrl+v"   # in terminals: "ctrl+shift+v"
 
 MODEL        = "v4_rnnt"
 FUTURE_MS    = 320
@@ -36,7 +36,7 @@ LOG          = Path("dictation_log.txt")
 LOCK_PORT    = 54329
 # -------------------------------------------------------------
 
-_lock = socket.socket()                 # защита от двойного запуска (все ОС)
+_lock = socket.socket()                 # protection against double execution (все ОС)
 try:
     _lock.bind(("127.0.0.1", LOCK_PORT))
 except OSError:
