@@ -16,7 +16,7 @@
 ### Требования
 
 - **ОС:** Windows 10/11, Linux (X11) или macOS
-- **Python:** 3.10 или новее
+- **Python:** 3.10 или новее, оптимально Python 3.12 - https://www.python.org/downloads/
 - **ffmpeg** в `PATH` (нужен для распознавания)
 - **GigaAM https://github.com/salute-developers/GigaAM/blob/main/README_ru.md
 - **~2 ГБ ОЗУ** для моделей (больше — если включать уточнение)
