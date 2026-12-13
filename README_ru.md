@@ -52,7 +52,7 @@ brew install ffmpeg portaudio git
 
 ```bash
 git clone https://github.com/Franc-Macon/Giga-Speech.git
-cd gigaam-dictation
+cd Giga-Speech
 pip install -r requirements.txt
 ```
 
