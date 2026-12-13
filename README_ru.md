@@ -76,7 +76,9 @@ python dictation.py
 | Вставить текст | отпустить клавишу |
 | Выйти | `Ctrl + Alt + Q` |
 
-Настройки (`HOTKEY`, `REFINE`, `PREVIEW`, `MIN_SEC` и др.) — в начале файла `dictation.py`.
+Настройки  в начале файла `dictation.py`.
+`HOTKEY` = "ctrl+shift+space" - Горячая клавиша по умолчанию
+`MODEL`  = "v4_rnnt"  - русский-английский по умолчанию,  либо v4_ssl, v4_ctc, v4_rnnt, multilingual_v2_ssl, multilingual_v2_rnnt
 
 ### Шаг 4 (опционально).  Возможность настроить автозапуск при старте системы
 
