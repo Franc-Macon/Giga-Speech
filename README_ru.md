@@ -51,7 +51,7 @@ brew install ffmpeg portaudio git
 ### Шаг 2. Клонировать и поставить зависимости
 
 ```bash
-git clone https://github.com/Franc-Macon/GigaAM4-dictation.git
+git clone https://github.com/Franc-Macon/GigaAM-dictation.git
 cd gigaam-dictation
 pip install -r requirements.txt
 ```
