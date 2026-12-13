@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Офлайн push-to-talk диктовка на GigaAM v4. Windows / Linux / macOS."""
+"""Offline push-to-talk dictator on GigaAM v4. Windows / Linux / macOS."""
 import collections, queue, socket, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -9,7 +9,7 @@ import soundfile as sf
 import torch
 import gigaam
 
-# ------------------------- настройки -------------------------
+# ------------------------- Settings -------------------------
 HOTKEY          = "ctrl+shift+space"   # держать = запись, отпустить = вставка
 HOLD_MODE       = True                 # False: тап — старт, тап — стоп
 EXIT_HOTKEY     = "ctrl+alt+q"
@@ -134,12 +134,12 @@ def make_keys():
             return KeyboardBackend() if name == "keyboard" else PynputBackend()
         except Exception as e:
             err = e
-    raise SystemExit(f"Клавиатурный бэкенд недоступен: {err}\n"
-                     "Установите pynput (Linux/macOS) или keyboard (Windows).")
+    raise SystemExit(f"Keyboard backend unavailable: {err}\n"
+                     "Install pynput (Linux/macOS) or keyboard (Windows).")
 
 
 def wait_modifiers_up(keys, timeout=1.5):
-    """Не вставляем, пока физически зажаты Ctrl/Shift/Alt/Cmd — иначе Ctrl+V станет Ctrl+Shift+V."""
+    """Do not perform the paste operation while Ctrl, Shift, Alt, or Cmd are physically held down — otherwise, Ctrl+V would become Ctrl+Shift+V."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         if not any(keys.is_pressed(m) for m in ("ctrl", "shift", "alt", "cmd")):
@@ -155,7 +155,7 @@ def paste(keys, text):
     try:
         pyperclip.copy(text)
     except Exception as e:
-        print(f"[буфер обмена недоступен: {e}]", file=sys.stderr)
+        print(f"[clipboard is unavailable: {e}]", file=sys.stderr)
         return
     wait_modifiers_up(keys)
     time.sleep(0.06)
@@ -183,7 +183,7 @@ def text_of(res):
 
 
 def main():
-    if sys.stdout is None:                       # pythonw.exe на Windows
+    if sys.stdout is None:                       # pythonw.exe on Windows
         sys.stdout = sys.stderr = LOG.with_suffix(".out.txt").open(
             "a", encoding="utf-8", buffering=1)
     else:
@@ -242,7 +242,7 @@ def main():
         stream.reset_state()
         utt.clear(); buf.clear(); stats["voiced"] = 0.0
 
-    for _ in range(30):                          # ждём аудиодрайвер после входа в систему
+    for _ in range(30):                          # waiting for the audio driver after logging into the system
         try:
             sd.check_input_settings(device=DEVICE_INDEX, samplerate=SR,
                                     channels=1, dtype="float32")
@@ -250,9 +250,9 @@ def main():
         except Exception:
             time.sleep(2)
 
-    print(f"Платформа: {sys.platform}, бэкенд клавиш: {keys.name}, устройство: {device}")
-    print(f"{HOTKEY} — {'держать' if HOLD_MODE else 'нажать'} для записи; {EXIT_HOTKEY} — выход.")
-    print("Фокус должен быть в целевом приложении (консоль сверните).\n")
+    print(f"Platform: {sys.platform}, keys backend: {keys.name}, device: {device}")
+    print(f"{HOTKEY} — {'hold' if HOLD_MODE else 'push'} for recording; {EXIT_HOTKEY} — exit.")
+    print("The focus must be on the target application (minimize the console).\n")
     beep()
 
     try:
@@ -294,10 +294,10 @@ def main():
     except KeyboardInterrupt:
         pass
     except Exception as e:
-        print(f"Ошибка аудио/клавиатуры: {e}", file=sys.stderr)
+        print(f"Error audio/keyboard: {e}", file=sys.stderr)
     finally:
         log.close()
-        print("Выход.")
+        print("Exit.")
 
 
 if __name__ == "__main__":
