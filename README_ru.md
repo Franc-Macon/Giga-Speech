@@ -59,17 +59,17 @@ brew install ffmpeg portaudio git
 git clone https://github.com/Franc-Macon/Giga-Speech.git
 cd Giga-Speech
 
-### Создать виртуальное окружение
+# Создать виртуальное окружение
 
 python3 -m venv .venv
 
-### Активировать виртуальное окружение
+# Активировать виртуальное окружение
 
 source .venv/bin/activate   # Linux/macOS
 
 .\venv\Scripts\Activate.ps1    # Windows
 
-###  Установить torch
+#  Установить torch
 #  Для обработки на процессоре
 
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
@@ -78,7 +78,7 @@ pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
 
-### Установить GigaAM +  зависимости
+# Установить GigaAM +  зависимости
 
 pip install -r requirements.txt
 ```
