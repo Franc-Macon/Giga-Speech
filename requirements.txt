@@ -1,5 +1,5 @@
 # GigaAM ставится из репозитория, не с PyPI
-gigaam[torch] @ git+https://github.com/salute-developers/GigaAM.git
+gigaam @ git+https://github.com/salute-developers/GigaAM.git
 
 # захват аудио
 sounddevice>=0.5
