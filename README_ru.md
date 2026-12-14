@@ -74,7 +74,7 @@ source .venv/bin/activate   # Linux/macOS
 
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 
-# Для обработки на видеокарте
+# Для обработки на видеокарте только Windows/Linux с NVIDIA CUDA
 
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
 
