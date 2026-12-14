@@ -1,0 +1,24 @@
+# ============================================
+# GigaAM Dictation — CPU-only dependencies
+# ============================================
+# Установка одной командой:
+#   pip install -r requirements-cpu.txt
+# ============================================
+
+# GigaAM из репозитория (потянет hydra-core, omegaconf, onnx, onnxruntime и др.)
+gigaam[torch] @ git+https://github.com/salute-developers/GigaAM.git
+
+# torch с PyPI — CPU-сборка (~800 МБ)
+torch>=2.6
+torchaudio>=2.6
+
+# Захват аудио
+sounddevice>=0.5
+soundfile
+
+# Буфер обмена (все ОС)
+pyperclip
+
+# Клавиатурные хуки — оба бэкенда, скрипт сам выберет рабочий
+keyboard        # основной на Windows
+pynput          # основной на Linux и macOS
