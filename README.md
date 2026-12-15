@@ -22,7 +22,7 @@ Recognition is local, nothing is sent to the network, fully open source.
 - **OS:** Windows 10/11, Linux (X11) or macOS
 - **Python:** 3.10 or newer, ideally Python 3.12 — https://www.python.org/downloads/
 - **ffmpeg** in `PATH` (needed for recognition)
-- GigaAM — no need to install it, it's in requirements.txt https://github.com/salute-developers/GigaAM/blob/main/README_ru.md
+- GigaAM — no need to install it, it's in requirements.txt https://github.com/salute-developers/GigaAM/blob/main/README.md
 - **~2 GB of RAM** for the models (more — if enabling refinement)
 - **Optional:** an NVIDIA GPU with CUDA — for acceleration; in the absence of a GPU, speech processing is handled by the CPU
 
